@@ -13,6 +13,12 @@
     node.addEventListener('click', action);
     return node;
   };
+  const enlargeHint = () => {
+    const hint = element('span', 'gallery-enlarge');
+    hint.setAttribute('aria-hidden', 'true');
+    hint.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg>';
+    return hint;
+  };
   const sources = images => [...new Set(images.filter(source =>
     typeof source === 'string' &&
     (/^https:\/\//.test(source) || /^\/(?!\/)/.test(source))
@@ -130,7 +136,7 @@
     count.setAttribute('aria-live', 'polite');
     const image = element('img');
     const stage = button('', 'gallery-stage', () => open(photos, title, selected, stage));
-    const hint = element('span', 'gallery-enlarge', 'Visa större bild');
+    const hint = enlargeHint();
     stage.append(image, hint);
     const error = element('p', 'gallery-error', 'Bilden kunde inte laddas.');
     error.hidden = true;
@@ -173,7 +179,7 @@
     const trigger = button('', 'gallery-hero-button', () => open(images, title, 0, trigger));
     trigger.setAttribute('aria-label', 'Öppna bilder på ' + title);
     image.before(trigger);
-    trigger.append(image, element('span', 'gallery-enlarge', 'Visa större bild'));
+    trigger.append(image, enlargeHint());
   }
 
   window.siteGallery = { mount, bindHero };
