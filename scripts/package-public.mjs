@@ -100,12 +100,13 @@ function ensureSocialLinks(html) {
  return html.replace(/<\/body>/i, () => sharedFooter + '</body>');
 }
 for(const [name,original] of htmlFiles){
- const html=ensureSocialLinks(replaceNavigation(original,name)).replace(/<img\b[^>]*>/gi,transformImage).replace('</head>','<script src="/image-manifest.js"></script><script src="/public-images.js"></script><link rel="stylesheet" href="/navigation.css"><script src="/navigation.js" defer></script></head>');
+ const page=name==='hastprofil.html'||name.startsWith('hastar/')?'horse-profile':name.replace(/\.html$/,'');
+ const html=ensureSocialLinks(replaceNavigation(original,name)).replace(/<body\b/, '<body data-page="'+page+'"').replace(/<img\b[^>]*>/gi,transformImage).replace('</head>','<script src="/image-manifest.js"></script><script src="/public-images.js"></script><script src="/gallery.js"></script><link rel="stylesheet" href="/public-layout.css"><link rel="stylesheet" href="/navigation.css"><script src="/navigation.js" defer></script></head>');
  write(name,html);
 }
 for(const [name,value] of Object.entries(publicData))write('data/'+name+'.json',JSON.stringify(value)+'\n');
-for(const file of ['style.css','content-data.js','public-images.js','navigation.js','navigation.css','sitemap.xml','robots.txt'])copy(file);
-for(const file of ['index.html','admin.css','bootstrap.mjs','environment.mjs','gateway.mjs','projection.mjs','validation.mjs','ui.js','media.js','config.yml'])copy('admin/'+file);
+for(const file of ['style.css','content-data.js','public-images.js','gallery.js','public-layout.css','navigation.js','navigation.css','sitemap.xml','robots.txt'])copy(file);
+for(const file of ['index.html','admin.css','bootstrap.mjs','environment.mjs','gateway.mjs','projection.mjs','validation.mjs','local-drafts.mjs','ui.js','media.js','config.yml'])copy('admin/'+file);
 write('_redirects',horseRoutes.join('\n')+'\n'+read('_redirects'));
 write('image-manifest.js','window.publicImageManifest='+JSON.stringify(manifest)+';\n');
 write('404.html',ensureSocialLinks('<!doctype html><html lang="sv"><meta charset="utf-8"><title>Sidan finns inte</title><link rel="stylesheet" href="/navigation.css"><body><h1>Sidan finns inte</h1><a href="/">Till startsidan</a></body></html>'));
