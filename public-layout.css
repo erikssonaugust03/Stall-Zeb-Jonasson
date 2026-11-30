@@ -65,6 +65,7 @@
 .image-viewer-open { overflow: hidden; }
 dialog.image-viewer {
   box-sizing: border-box;
+  margin: auto;
   width: min(1160px, calc(100vw - 2rem));
   max-width: none;
   max-height: calc(100dvh - 2rem);
