@@ -29,3 +29,14 @@ nav.site-navigation{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:
 .site-social{display:flex;justify-content:center;align-items:center;gap:1rem;padding:1rem}
 .site-social a{display:inline-flex;color:#c8d8e8;padding:.35rem}
 .site-social svg{width:20px;height:20px;fill:currentColor}
+
+/* One footer layout for every public page. */
+footer.site-footer{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;margin:0;padding:3rem clamp(1.5rem,5vw,4rem);background:#0a0a0c;border-top:1px solid rgba(244,242,238,.1);text-align:center;color:#c6c4c0;font-family:'Barlow Condensed',sans-serif}
+.site-footer .footer-logo{margin:0;color:#f4f2ee;font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:300;letter-spacing:.18em;text-transform:uppercase}
+.site-footer .footer-social{display:flex;justify-content:center;align-items:center;gap:1rem;margin:0}
+.site-footer .footer-social a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#c8d8e8}
+.site-footer .footer-social svg{display:block;width:20px;height:20px;fill:currentColor}
+.site-footer .footer-copy{margin:0;font-size:.75rem;line-height:1.7;color:#c6c4c0}
+.site-footer .footer-copy a{color:inherit!important}
+.site-footer a:hover{color:#fff}
+.site-footer a:focus-visible{outline:2px solid #c8d8e8;outline-offset:3px}
