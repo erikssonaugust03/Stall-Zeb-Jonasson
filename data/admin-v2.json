@@ -275,9 +275,7 @@
       "slug": "high-frequenzy",
       "status": "active",
       "birthYear": 2025,
-      "staffIds": [
-        "staff-moa-torngren"
-      ],
+      "staffIds": [],
       "far": "Nuncio",
       "mor": "Iceland Radio",
       "kon": "Hingst",
@@ -747,5 +745,5 @@
     "Födelseår och personalrelationer behöver verifieras manuellt. Källdata använder både Törngren och Thörngren; ingen automatisk personkoppling har gjorts.",
     "Nyheternas hästkopplingar behöver väljas manuellt; inga har gissats."
   ],
-  "revision": 14
+  "revision": 15
 }
