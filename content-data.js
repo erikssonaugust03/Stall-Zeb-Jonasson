@@ -14,8 +14,6 @@ fetch('/data/public-content.json').then(r=>{if(!r.ok)throw new Error('content');
       const info=make('div',undefined,'personal-card-info');
       info.append(make('div',person.roll,'personal-card-role'),make('div',person.namn,'personal-card-name'));
       if(person.presentation)info.append(make('p',person.presentation));
-      const horses=data.horses.filter(h=>h.status==='active'&&h.staffIds.includes(person.id));
-      if(horses.length){info.append(make('p','Sköthästar'));horses.forEach(h=>info.append(link(h.namn,'/hastar/'+encodeURIComponent(h.slug))));}
       card.append(photo,info);container.append(card);
     }
   }
