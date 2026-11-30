@@ -211,16 +211,21 @@
       "id": "horse-onas-tintin",
       "namn": "Önas Tintin",
       "slug": "onas-tintin",
+      "aliases": [],
       "status": "active",
-      "kon": "Hingst",
+      "kon": "Valack",
       "far": "Perfect Spirit",
       "mor": "Beatinathedevil F.",
       "agare": "Zeb Jonasson",
       "uppfodare": "Jonsson Tomas, Nossebro",
       "travsport": "https://sportapp.travsport.se/sportinfo/horse/ts785796/pedigree",
       "bild": "/images/6b819985-a68e-4764-947f-a8af45c46ec3.png",
+      "bilder": [],
+      "presentation": "",
       "alder": "5 år",
-      "staffIds": [],
+      "staffIds": [
+        "staff-moa-torngren"
+      ],
       "skotare": "Moa Thörngren"
     },
     {

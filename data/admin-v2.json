@@ -225,7 +225,7 @@
     {
       "travsport": "https://sportapp.travsport.se/sportinfo/horse/ts785796/pedigree",
       "alder": "5 år",
-      "kon": "Hingst",
+      "kon": "Valack",
       "slug": "onas-tintin",
       "agare": "Zeb Jonasson",
       "uppfodare": "Jonsson Tomas, Nossebro",
@@ -237,7 +237,12 @@
       "id": "horse-onas-tintin",
       "status": "active",
       "birthYear": null,
-      "staffIds": []
+      "staffIds": [
+        "staff-moa-torngren"
+      ],
+      "presentation": "",
+      "bilder": [],
+      "aliases": []
     },
     {
       "id": "horse-follow-the-cash",
@@ -742,5 +747,5 @@
     "Födelseår och personalrelationer behöver verifieras manuellt. Källdata använder både Törngren och Thörngren; ingen automatisk personkoppling har gjorts.",
     "Nyheternas hästkopplingar behöver väljas manuellt; inga har gissats."
   ],
-  "revision": 13
+  "revision": 14
 }
