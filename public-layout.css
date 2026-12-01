@@ -97,3 +97,8 @@ dialog.image-viewer {
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery-grid .gallery-thumbnail { height: 140px; }
 }
+
+/* Readable body copy on the trainer and facility pages. */
+.trainer-body { font-size: 1.125rem; color: rgba(244, 242, 238, .85); }
+.gard-content p { font-size: 1.25rem; color: rgba(244, 242, 238, .85); }
+.gard-stat-num, .gard-gallery-label { color: rgba(244, 242, 238, .85); }
