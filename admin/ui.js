@@ -1,5 +1,6 @@
 'use strict';
 let data, token, active = 'horses', editing = null, editingCollection, dirty = false, saving = false;
+let editingBaseRecord = null, localDraftId = null;
 const labels = {horses:'Hästar',news:'Nyheter',starts:'Starter',sales:'Försäljning',staff:'Personal'};
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,7 +59,11 @@ function newRecord(){
   const defaults={horses:{namn:'',slug:'',status:'active',birthYear:null,staffIds:[],far:'',mor:'',kon:'Sto',alder:'',bilder:[]},news:{titel:'',slug:'',datum:new Date().toLocaleDateString('sv-SE'),tid:'',text:'',horseIds:[]},starts:{datum:new Date().toLocaleDateString('sv-SE'),lopp:'',hastar:[]},sales:{horseId:'',status:'draft',typ:'Andel',pris:'',antal_andelar:'',beskrivning:'',bilder:[]},staff:{namn:'',roll:'',bild:'',presentation:'',status:'active'}};
   return {id,...defaults[active]};
 }
-function edit(record){
+function edit(record, baseRecord = undefined){
+  editingBaseRecord = structuredClone(baseRecord === undefined ? data[active].find(item => item.id === record.id) ?? null : baseRecord);
+  localDraftId = crypto.randomUUID();
+  $('draftStatus').textContent = '';
+  $('discardDraft').hidden = true;
   editing=structuredClone(record); editingCollection=active; dirty=false; $('editError').textContent='';
   $('editorTitle').textContent=(data[active].some(x=>x.id===record.id)?'Redigera ':'Lägg till ')+labels[active].toLocaleLowerCase('sv');
   let fields=''; const statusOptions=[['active','Aktiv'],['archived','Arkiverad']];
@@ -82,33 +87,115 @@ function edit(record){
   }
   $('fields').innerHTML=fields; $('editor').showModal();
 }
-function closeEditor(){if(saving)return;if(dirty&&!confirm('Stäng utan att spara de osparade ändringarna?'))return;$('editor').close();}
-$('editForm').addEventListener('input',()=>dirty=true);
+function persistDraft() {
+  if (!dirty || !editing) return false;
+  try {
+    window.adminDraftStore.write({
+      id: localDraftId,
+      collection: editingCollection,
+      record: readEditorRecord(false),
+      baseRecord: editingBaseRecord,
+      updatedAt: Date.now()
+    });
+    $('draftStatus').textContent = 'Utkast sparat i den här webbläsaren.';
+    $('discardDraft').hidden = false;
+    renderDrafts();
+    return true;
+  } catch {
+    $('draftStatus').textContent = 'Utkastet kunde inte sparas lokalt. Kopiera din text innan du lämnar sidan.';
+    return false;
+  }
+}
+
+function renderDrafts() {
+  const drafts = window.adminDraftStore.list();
+  $('draftsPanel').hidden = !drafts.length;
+  $('draftsList').replaceChildren();
+  for (const draft of drafts) {
+    const item = document.createElement('li');
+    const title = draft.record.namn || draft.record.titel || draft.record.lopp || labels[draft.collection];
+    const label = document.createElement('span');
+    label.textContent = labels[draft.collection] + ' · ' + title + ' · ' + new Date(draft.updatedAt).toLocaleString('sv-SE');
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.textContent = 'Återställ ' + title;
+    restore.addEventListener('click', () => {
+      active = draft.collection;
+      $('search').value = '';
+      render();
+      edit(draft.record, draft.baseRecord);
+      dirty = true;
+      if (persistDraft()) {
+        window.adminDraftStore.remove(draft.id);
+        renderDrafts();
+      }
+    });
+    const discard = document.createElement('button');
+    discard.type = 'button';
+    discard.textContent = 'Ta bort utkast';
+    discard.addEventListener('click', () => {
+      if (!confirm('Ta bort det lokala utkastet för ' + title + '?')) return;
+      window.adminDraftStore.remove(draft.id);
+      renderDrafts();
+    });
+    item.append(label, restore, discard);
+    $('draftsList').append(item);
+  }
+}
+
+function closeEditor() {
+  if (saving) return;
+  if (dirty) {
+    const saved = persistDraft();
+    const question = saved
+      ? 'Stäng redigeringen? Utkastet finns kvar för återställning i den här webbläsaren.'
+      : 'Utkastet kunde inte sparas lokalt. Stäng och förlora de osparade ändringarna?';
+    if (!confirm(question)) return;
+  }
+  $('editor').close();
+}
+
+$('editForm').addEventListener('input', () => { dirty = true; persistDraft(); });
+$('editForm').addEventListener('change', () => { dirty = true; persistDraft(); });
+window.addEventListener('pagehide', () => { if ($('editor').open) persistDraft(); });
+$('discardDraft').onclick = () => {
+  if (saving || !confirm('Ta bort det lokala utkastet och stäng redigeringen?')) return;
+  window.adminDraftStore.remove(localDraftId);
+  dirty = false;
+  $('editor').close();
+  renderDrafts();
+};
 $('editor').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
 $('closeEditor').onclick=closeEditor; $('cancel').onclick=closeEditor;
-$('fields').addEventListener('click',e=>{if(e.target.id==='addEntry'){$('entries').insertAdjacentHTML('beforeend',entryFields());dirty=true;}if(e.target.hasAttribute('data-remove-entry')){e.target.closest('.entry').remove();dirty=true;}});
+$('fields').addEventListener('click',e=>{if(e.target.id==='addEntry'){$('entries').insertAdjacentHTML('beforeend',entryFields());dirty=true;persistDraft();}if(e.target.hasAttribute('data-remove-entry')){e.target.closest('.entry').remove();dirty=true;persistDraft();}});
 $('fields').addEventListener('change',e=>{if(e.target.name==='entryHorse'){const h=horse(e.target.value);if(h)e.target.closest('.entry').querySelector('[name=entryName]').value=h.namn;}});
-$('editForm').addEventListener('submit',async e=>{
-  e.preventDefault(); if(saving)return;
-  if(window.adminLive&&!confirm('Spara och publicera ändringen på stallzebjonasson.se?'))return;
-  const form=new FormData(e.target), record=structuredClone(editing);
+function readEditorRecord(trim = true) {
+  const readText = value => trim ? String(value ?? '').trim() : String(value ?? '');
+  const form=new FormData($('editForm')), record=structuredClone(editing);
   const fields={horses:['namn','slug','status','kon','alder','far','mor','agare','uppfodare','travsport','bild','presentation'],news:['titel','slug','datum','tid','text','bild','youtube'],starts:['datum','lopp'],sales:['horseId','status','typ','pris','antal_andelar','beskrivning'],staff:['namn','roll','bild','presentation','status']}[editingCollection];
-  fields.forEach(n=>record[n]=String(form.get(n)||'').trim());
+  fields.forEach(n=>record[n]=readText(form.get(n)));
   if(editingCollection==='horses'){record.birthYear=form.get('birthYear')?Number(form.get('birthYear')):null;record.staffIds=form.getAll('staffIds');}
   if(editingCollection==='news')record.horseIds=form.getAll('horseIds');
   if(editingCollection==='sales')record.featured=form.get('featured')==='yes';
-  if(['horses','sales'].includes(editingCollection))record.bilder=String(form.get('bilder')||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  if(editingCollection==='starts')record.hastar=[...document.querySelectorAll('.entry')].map(el=>({horseId:el.querySelector('[name=entryHorse]').value||null,namn:el.querySelector('[name=entryName]').value.trim(),start:el.querySelector('[name=entryRace]').value.trim(),kommentar:el.querySelector('[name=entryComment]').value.trim()}));
-  saving=true; $('save').disabled=true; $('save').textContent='Sparar…'; $('editError').textContent='';
+  if(['horses','sales'].includes(editingCollection))record.bilder=String(form.get('bilder')||'').split('\n').map(readText).filter(value=>!trim||value);
+  if(editingCollection==='starts')record.hastar=[...document.querySelectorAll('.entry')].map(el=>({horseId:el.querySelector('[name=entryHorse]').value||null,namn:readText(el.querySelector('[name=entryName]').value),start:readText(el.querySelector('[name=entryRace]').value),kommentar:readText(el.querySelector('[name=entryComment]').value)}));
+  return record;
+}
+$('editForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(saving)return;
+  if(window.adminLive&&!confirm('Spara och publicera ändringen på stallzebjonasson.se?'))return;
+  const record = readEditorRecord();
+  if (dirty) persistDraft();
+  saving=true; $('fields').inert=true; $('save').disabled=true; $('save').textContent='Sparar…'; $('editError').textContent='';
   try{
-    const response=await fetch('/api/drafts',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-Token':token},body:JSON.stringify({revision:data.revision,baseRecord:data[editingCollection].find(item=>item.id===editing.id)??null,collection:editingCollection,record})});
+    const response=await fetch('/api/drafts',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-Token':token},body:JSON.stringify({revision:data.revision,baseRecord:editingBaseRecord,collection:editingCollection,record})});
     const result=await response.json(); if(!response.ok)throw Error(result.error||'Kunde inte spara.');
-    data=result.data; dirty=false; $('editor').close(); $('feedback').textContent=window.adminLive?'Sparat i GitHub. Hemsidan uppdateras när Netlifys bygge är klart.':'Sparat på codex-admin-v2. Förhandsvisningen uppdateras efter nästa bygge.'; render();
+    data=result.data; dirty=false; try{window.adminDraftStore.remove(localDraftId);}catch{} renderDrafts(); $('editor').close(); $('feedback').textContent=window.adminLive?'Sparat i GitHub. Hemsidan uppdateras när Netlifys bygge är klart.':'Sparat på codex-admin-v2. Förhandsvisningen uppdateras efter nästa bygge.'; render();
   }catch(error){$('editError').textContent=error.message;}
-  finally{saving=false;$('save').disabled=false;$('save').textContent=window.adminSaveLabel;}
+  finally{saving=false;$('fields').inert=false;$('save').disabled=false;$('save').textContent=window.adminSaveLabel;}
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;active=b.dataset.key;$('search').value='';render();});
 $('search').addEventListener('input',render);$('statusFilter').addEventListener('change',render);
 $('create').onclick=()=>edit(newRecord());
 $('records').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)edit(data[active].find(x=>x.id===b.dataset.edit));});
-fetch('/api/state',{headers:{'X-Demo-Request':'1'}}).then(r=>{return r.json().then(value=>{if(!r.ok)throw Error(value.error||'Kunde inte läsa innehållet.');return value;});}).then(result=>{data=result.data;token=result.token;render();}).catch(error=>{$('error').textContent=error.message+' '+'Innehållet kunde inte läsas. Ladda om sidan för att försöka igen.';});
+fetch('/api/state',{headers:{'X-Demo-Request':'1'}}).then(r=>{return r.json().then(value=>{if(!r.ok)throw Error(value.error||'Kunde inte läsa innehållet.');return value;});}).then(result=>{data=result.data;token=result.token;render();renderDrafts();}).catch(error=>{$('error').textContent=error.message+' '+'Innehållet kunde inte läsas. Ladda om sidan för att försöka igen.';});

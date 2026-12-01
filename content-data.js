@@ -36,7 +36,12 @@ fetch('/data/public-content.json').then(r=>{if(!r.ok)throw new Error('content');
     if(h.status==='archived'){
       section.append(make('h2','Tidigare stallhäst'),make('p','Den här hästen har lämnat stallet. Profilen finns kvar.'));
     }
-    if(h.bilder?.length){section.append(make('h2','Bildgalleri'));const gallery=make('div');gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px';for(const source of h.bilder){const image=make('img');window.publicImages.set(image,source,{sizes:'(max-width: 600px) 100vw, 33vw'});image.alt=h.namn;image.style.cssText='width:100%;height:220px;object-fit:contain;background:#0d1b2e';gallery.append(image);}section.append(gallery);}
+    if(h.bilder?.length){
+      section.append(make('h2','Bildgalleri'));
+      const gallery=make('div');
+      window.siteGallery.mount(gallery,[h.bild,...h.bilder].filter(Boolean),h.namn,true);
+      section.append(gallery);
+    }
     const news=data.news.filter(n=>n.horseIds.includes(h.id)).sort((a,b)=>b.datum.localeCompare(a.datum));
     section.append(make('h2','Nyheter om '+h.namn));
     if(!news.length)section.append(make('p','Inga nyheter har kopplats till hästen ännu.'));

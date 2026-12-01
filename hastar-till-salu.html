@@ -566,7 +566,6 @@ function salePrice(h) {
 }
 let allHastar = [];
 let currentHast = null;
-let currentImgIndex = 0;
 
 async function loadHastarTillSalu() {
   const container = document.getElementById('listingsContainer');
@@ -621,7 +620,6 @@ function renderCards() {
 
 function openDetail(i) {
   currentHast = allHastar[i];
-  currentImgIndex = 0;
   const h = currentHast;
   const images = [h.bild, ...(h.bilder || [])].filter(Boolean).map(img => img.startsWith('http') ? img : IMG_BASE + img);
 
@@ -630,19 +628,7 @@ function openDetail(i) {
       <button onclick="closeDetail()" style="background:none;border:none;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;margin-bottom:3rem;display:flex;align-items:center;gap:0.5rem;">← Alla annonser</button>
       <div class="sale-detail-grid">
         <div>
-          <div id="mainImage" style="width:100%;aspect-ratio:4/3;overflow:hidden;position:relative;margin-bottom:1rem;">
-            ${images.length ? `
-              <img ${window.publicImages.html(images[0],{sizes:'(max-width: 800px) 100vw, 70vw',eager:true})} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(20px);transform:scale(1.1);opacity:0.5;">
-              <img ${window.publicImages.html(images[0],{sizes:'(max-width: 800px) 100vw, 70vw',eager:true})} style="position:relative;width:100%;height:100%;object-fit:contain;">
-            ` : '<div style="width:100%;height:100%;background:var(--navy);"></div>'}
-          </div>
-          ${images.length > 1 ? `
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-            ${images.map((img, idx) => `
-            <button class="sale-thumb" type="button" aria-label="Visa bild ${idx + 1}" aria-pressed="${idx===0}" onclick="setImage(${idx})" style="width:80px;height:60px;overflow:hidden;cursor:pointer;border:2px solid ${idx===0?'var(--accent)':'rgba(244,242,238,0.15)'};transition:border-color 0.2s;" id="thumb-${idx}">
-              <img ${window.publicImages.html(img,{sizes:'(max-width: 800px) 100vw, 70vw',eager:true})} style="width:100%;height:100%;object-fit:contain;">
-            </button>`).join('')}
-          </div>` : ''}
+          <div id="saleGallery"></div>
         </div>
         <div class="sale-detail-copy">
           <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;">${saleBadge(h)}</div>
@@ -664,24 +650,11 @@ function openDetail(i) {
       </div>
     </div>`;
 
+  window.siteGallery.mount(document.getElementById('saleGallery'),images,h.namn);
   document.getElementById('saleHeader').hidden = true;
   document.getElementById('listView').style.display = 'none';
   document.getElementById('detailView').style.display = 'block';
   window.scrollTo(0, 0);
-}
-
-function setImage(idx) {
-  const h = currentHast;
-  const images = [h.bild, ...(h.bilder || [])].filter(Boolean).map(img => img.startsWith('http') ? img : IMG_BASE + img);
-  currentImgIndex = idx;
-  document.getElementById('mainImage').innerHTML = `
-      <img ${window.publicImages.html(images[idx],{sizes:'(max-width: 800px) 100vw, 70vw',eager:true})} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(20px);transform:scale(1.1);opacity:0.5;">
-      <img ${window.publicImages.html(images[idx],{sizes:'(max-width: 800px) 100vw, 70vw',eager:true})} style="position:relative;width:100%;height:100%;object-fit:contain;">
-    `;
-  document.querySelectorAll('[id^="thumb-"]').forEach((t, i) => {
-    t.setAttribute('aria-pressed', String(i === idx));
-    t.style.borderColor = i === idx ? 'var(--accent)' : 'rgba(244,242,238,0.15)';
-  });
 }
 
 function showSaleFromHash() {
