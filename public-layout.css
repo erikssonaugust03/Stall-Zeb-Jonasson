@@ -102,3 +102,8 @@ dialog.image-viewer {
 .trainer-body { font-size: 1.125rem; color: rgba(244, 242, 238, .85); }
 .gard-content p { font-size: 1.25rem; color: rgba(244, 242, 238, .85); }
 .gard-stat-num, .gard-gallery-label { color: rgba(244, 242, 238, .85); }
+
+/* Keep news framing slightly above center without changing image sizes. */
+#newsLayout .lead-img img,
+#newsLayout .side-img img,
+.nyheter-section .nyhet-bild { object-position: center 25%; }
