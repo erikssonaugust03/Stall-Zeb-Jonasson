@@ -682,6 +682,19 @@
         }
       ],
       "id": "race-021"
+    },
+    {
+      "id": "start-d4ee9e76-480d-4567-886f-20404a398dba",
+      "datum": "2026-12-09",
+      "lopp": "Solvalla",
+      "hastar": [
+        {
+          "horseId": "horse-impertinent",
+          "namn": "Impertinent",
+          "start": "Lopp 8",
+          "kommentar": "Fungerade inte i dom två senaste starterna utan att vi hittade några större fel. Hon har fått träna på en tid och känns som hon ska. Hon är hyggligt förberedd men prio 1 är ett felfritt lopp. Amerikansk vagn, ryckhuva (fast bomull under) och öppet huvudlag"
+        }
+      ]
     }
   ],
   "sales": [
@@ -743,5 +756,5 @@
     "Födelseår och personalrelationer behöver verifieras manuellt. Källdata använder både Törngren och Thörngren; ingen automatisk personkoppling har gjorts.",
     "Nyheternas hästkopplingar behöver väljas manuellt; inga har gissats."
   ],
-  "revision": 16
+  "revision": 17
 }
