@@ -243,6 +243,23 @@
       "presentation": "",
       "alder": "1 år",
       "staffIds": []
+    },
+    {
+      "id": "horse-21fb870c-6d2d-4d9d-b34a-50b459ef55e0",
+      "namn": "Xanthis Kylie",
+      "slug": "xanthis-kylie",
+      "status": "active",
+      "kon": "Sto",
+      "far": "Tactical Landing",
+      "mor": "Head For Home",
+      "agare": "Zetterström Kakel & Bygg AB",
+      "uppfodare": "Flenmo Egendom AB",
+      "travsport": "https://sportapp.travsport.se/sportinfo/horse/ts793710/results",
+      "bild": "/images/6b819985-a68e-4764-947f-a8af45c46ec3.png",
+      "bilder": [],
+      "presentation": "",
+      "alder": "4 år",
+      "staffIds": []
     }
   ]
 }
