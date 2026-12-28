@@ -259,6 +259,7 @@
       "id": "horse-21fb870c-6d2d-4d9d-b34a-50b459ef55e0",
       "namn": "Xanthis Kylie",
       "slug": "xanthis-kylie",
+      "aliases": [],
       "status": "active",
       "kon": "Sto",
       "far": "Tactical Landing",
@@ -270,7 +271,10 @@
       "bilder": [],
       "presentation": "",
       "alder": "4 år",
-      "staffIds": []
+      "staffIds": [
+        "staff-moa-torngren"
+      ],
+      "skotare": "Moa Thörngren"
     }
   ]
 }
