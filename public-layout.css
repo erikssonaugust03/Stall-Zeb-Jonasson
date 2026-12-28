@@ -151,3 +151,6 @@ dialog.image-viewer {
     grid-row: 4;
   }
 }
+
+/* Preserve wide artwork and photos within the same news image frame. */
+.nyheter-section .nyhet-card:has(.nyhet-bild) .nyhet-bild.nyhet-wide { object-fit: contain; }
