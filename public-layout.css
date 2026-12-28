@@ -25,7 +25,9 @@
 .trainer-section, .contact-section, .gard-content-grid, [data-page="horse-profile"] .info {
   gap: var(--section-space);
 }
-.personal-cards, .horses-grid { gap: clamp(1.25rem, 3vw, 2rem); }
+.personal-cards { gap: clamp(1.25rem, 3vw, 2rem); }
+/* Horse rows use a continuous background without visible separators. */
+.horses-grid { gap: 0; background: transparent; }
 .horse-intro { margin-block: var(--section-space); }
 .site-gallery { min-width: 0; }
 .gallery-stage, .gallery-hero-button, .gallery-thumbnail {
