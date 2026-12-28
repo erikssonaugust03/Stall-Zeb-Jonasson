@@ -102,3 +102,53 @@ dialog.image-viewer {
 .trainer-body { font-size: 1.125rem; color: rgba(244, 242, 238, .85); }
 .gard-content p { font-size: 1.25rem; color: rgba(244, 242, 238, .85); }
 .gard-stat-num, .gard-gallery-label { color: rgba(244, 242, 238, .85); }
+
+/* Frame news archive photographs slightly above center. */
+.nyheter-section .nyhet-bild { object-position: center 25%; }
+
+/* Desktop news archive: keep photographs beside their text. */
+@media (min-width: 1000px) {
+  .nyheter-section .nyhet-card:has(.nyhet-bild) {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 40px;
+    align-items: start;
+    padding-bottom: 48px;
+    margin-bottom: 48px;
+  }
+  .nyheter-section .nyhet-card:has(.nyhet-bild) .nyhet-bild {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    display: block;
+    width: 100%;
+    height: 340px;
+    max-height: none;
+    object-fit: cover;
+    object-position: center 25%;
+    margin: 0;
+  }
+  .nyheter-section .nyhet-card:has(.nyhet-bild) .nyhet-datum {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 4px 0 16px;
+  }
+  .nyheter-section .nyhet-card:has(.nyhet-bild) .nyhet-titel {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 2.5rem;
+    margin: 0 0 20px;
+  }
+  .nyheter-section .nyhet-card:has(.nyhet-bild) .nyhet-text {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0 0 20px;
+  }
+  .nyheter-section .nyhet-card:has(.nyhet-bild) .las-mer {
+    grid-column: 2;
+    grid-row: 4;
+  }
+}
+
+/* Preserve wide artwork and photos within the same news image frame. */
+.nyheter-section .nyhet-card:has(.nyhet-bild) .nyhet-bild.nyhet-wide { object-fit: contain; }
